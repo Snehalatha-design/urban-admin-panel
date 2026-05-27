@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>UrbanClap Pro | Reports & Analytics</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- html2pdf for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f0f2f5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+/* Header */
+.page-header {
+  background: white;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid #e0e8f0;
+  margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+  color: #0F2B3D;
+  font-weight: 700;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.page-header p {
+  color: #6c7a8e;
+  margin: 0.3rem 0 0 0;
+  font-size: 0.85rem;
+}
+
+/* Stats Cards */
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0 1.5rem;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 150px;
+  background: white;
+  border-radius: 20px;
+  padding: 0.8rem 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  border-left: 4px solid #F4A261;
+  transition: all 0.2s;
+}
+
+.stat-number {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0F2B3D;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #6c7a8e;
+  margin-top: 4px;
+}
+
+/* Export Buttons */
+.export-buttons {
+  padding: 0 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.export-btn {
+  background: #0F2B3D;
+  color: white;
+  border: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: 40px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.export-btn:hover {
+  background: #F4A261;
+  color: #0F2B3D;
+}
+
+/* Analytics Grid */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 1.5rem;
+  padding: 0 1.5rem;
+}
+
+.analytics-card {
+  background: white;
+  border-radius: 24px;
+  padding: 1.2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.card-title {
+  color: #0F2B3D;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #F4A261;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chart-container {
+  height: 250px;
+  position: relative;
+}
+
+/* City Performance List */
+.city-list {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.city-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #eef2f5;
+}
+
+.city-name {
+  font-weight: 600;
+  color: #0F2B3D;
+  font-size: 0.8rem;
+}
+
+.city-stats {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.city-orders {
+  font-size: 0.75rem;
+  color: #6c7a8e;
+}
+
+.city-revenue {
+  font-weight: 700;
+  color: #F4A261;
+  font-size: 0.8rem;
+}
+
+.progress-bar-custom {
+  width: 100px;
+  height: 4px;
+  background: #e0e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #F4A261;
+  border-radius: 4px;
+}
+
+/* Peak Hours */
+.peak-hours-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.peak-hour-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.hour-time {
+  font-weight: 600;
+  color: #0F2B3D;
+  font-size: 0.8rem;
+}
+
+.hour-bookings {
+  font-size: 0.75rem;
+  color: #F4A261;
+  font-weight: 700;
+}
+
+/* Most Booked Service */
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eef2f5;
+}
+
+.service-name {
+  font-weight: 600;
+  color: #0F2B3D;
+  font-size: 0.8rem;
+}
+
+.service-count {
+  font-size: 0.75rem;
+  color: #F4A261;
+  font-weight: 700;
+}
+
+/* Cancellation Reasons */
+.reason-list {
+  margin-top: 0.5rem;
+}
+
+.reason-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #eef2f5;
+}
+
+.reason-name {
+  font-size: 0.75rem;
+  color: #2c3e50;
+}
+
+.reason-percent {
+  font-weight: 700;
+  color: #e74c3c;
+  font-size: 0.75rem;
+}
+
+/* Back Button */
+.back-btn {
+  background: transparent;
+  border: none;
+  color: #0F2B3D;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-btn:hover {
+  color: #F4A261;
+}
+
+/* Toast */
+.toast-message {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0F2B3D;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 13px;
+  z-index: 3000;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .stats-row {
+    padding: 0 1rem;
+  }
+  .analytics-grid {
+    grid-template-columns: 1fr;
+    padding: 0 1rem;
+  }
+  .export-buttons {
+    padding: 0 1rem;
+  }
+  .page-header {
+    padding: 1rem;
+  }
+}
+
+/* Report Content for Export */
+#reportContent {
+  background: white;
+  padding: 2rem;
+  border-radius: 20px;
+}
+
+.report-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #F4A261;
+}
+
+.report-header h3 {
+  color: #0F2B3D;
+  font-weight: 700;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.report-table th, .report-table td {
+  border: 1px solid #e0e8f0;
+  padding: 0.5rem;
+  font-size: 0.7rem;
+}
+
+.report-table th {
+  background: #f8fafc;
+  color: #0F2B3D;
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+  <!-- Header -->
+  <div class="page-header">
+    <!-- <button class="back-btn" onclick="goBack()">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </button> -->
+    <h2><i class="bi bi-graph-up me-2"></i>Reports & Analytics</h2>
+    <p>Export reports, analyze city performance, peak hours, and booking insights</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number" id="totalOrders">0</div>
+      <div class="stat-label"><i class="bi bi-cart me-1"></i>Total Orders</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="totalRevenue">0</div>
+      <div class="stat-label"><i class="bi bi-currency-rupee me-1"></i>Total Revenue</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="cancellationRate">0</div>
+      <div class="stat-label"><i class="bi bi-x-circle me-1"></i>Cancellation Rate</div>
+    </div>
+  </div>
+
+  <!-- Export Buttons -->
+  <div class="export-buttons">
+    <button class="export-btn" onclick="exportCSV()"><i class="bi bi-filetype-csv"></i> Export Orders (CSV)</button>
+    <button class="export-btn" onclick="exportPDF()"><i class="bi bi-filetype-pdf"></i> Export Report (PDF)</button>
+  </div>
+
+  <!-- Analytics Grid -->
+  <div class="analytics-grid" id="reportContent">
+    <!-- City-wise Performance -->
+    <div class="analytics-card">
+      <div class="card-title"><i class="bi bi-geo-alt-fill"></i> City-wise Performance</div>
+      <div class="city-list" id="cityList"></div>
+    </div>
+
+    <!-- Peak Hour Analysis -->
+    <div class="analytics-card">
+      <div class="card-title"><i class="bi bi-clock-fill"></i> Peak Hour Analysis</div>
+      <div class="peak-hours-list" id="peakHoursList"></div>
+    </div>
+
+    <!-- Most Booked Service -->
+    <div class="analytics-card">
+      <div class="card-title"><i class="bi bi-trophy-fill"></i> Most Booked Service</div>
+      <div class="service-list" id="serviceList"></div>
+    </div>
+
+    <!-- Cancellation Reason Chart -->
+    <div class="analytics-card">
+      <div class="card-title"><i class="bi bi-pie-chart-fill"></i> Cancellation Reasons</div>
+      <canvas id="cancellationChart" height="200" style="max-height: 200px;"></canvas>
+      <div class="reason-list mt-3" id="reasonList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Order Data
+let orders = [
+  { id: "ORD-1001", customer: "Amit Sharma", city: "Mumbai", service: "Plumbing", amount: 399, status: "completed", date: "2024-01-20 10:30", hour: 10 },
+  { id: "ORD-1002", customer: "Priya Patel", city: "Delhi", service: "Cleaning", amount: 499, status: "completed", date: "2024-01-20 14:00", hour: 14 },
+  { id: "ORD-1003", customer: "Rajesh Kumar", city: "Bangalore", service: "Electrical", amount: 399, status: "completed", date: "2024-01-19 11:00", hour: 11 },
+  { id: "ORD-1004", customer: "Sneha Reddy", city: "Hyderabad", service: "Beauty", amount: 1299, status: "completed", date: "2024-01-18 09:00", hour: 9 },
+  { id: "ORD-1005", customer: "Vikram Singh", city: "Chennai", service: "AC Repair", amount: 899, status: "cancelled", date: "2024-01-17 15:30", hour: 15, cancelReason: "Provider unavailable" },
+  { id: "ORD-1006", customer: "Neha Gupta", city: "Pune", service: "Yoga", amount: 499, status: "completed", date: "2024-01-21 08:00", hour: 8 },
+  { id: "ORD-1007", customer: "Rahul Mehta", city: "Ahmedabad", service: "Painting", amount: 999, status: "completed", date: "2024-01-20 09:30", hour: 9 },
+  { id: "ORD-1008", customer: "Kavita Joshi", city: "Jaipur", service: "Carpentry", amount: 499, status: "cancelled", date: "2024-01-18 14:00", hour: 14, cancelReason: "Customer changed mind" },
+  { id: "ORD-1009", customer: "Sanjay Verma", city: "Lucknow", service: "Packers", amount: 2499, status: "cancelled", date: "2024-01-16 10:00", hour: 10, cancelReason: "Price too high" },
+  { id: "ORD-1010", customer: "Divya Nair", city: "Kochi", service: "Appliance", amount: 699, status: "completed", date: "2024-01-21 16:00", hour: 16 },
+  { id: "ORD-1011", customer: "Arjun Reddy", city: "Hyderabad", service: "Cleaning", amount: 799, status: "completed", date: "2024-01-20 11:00", hour: 11 },
+  { id: "ORD-1012", customer: "Meera Iyer", city: "Bangalore", service: "Plumbing", amount: 499, status: "cancelled", date: "2024-01-19 10:30", hour: 10, cancelReason: "Provider unavailable" },
+  { id: "ORD-1013", customer: "Rohan Sharma", city: "Mumbai", service: "Electrical", amount: 399, status: "completed", date: "2024-01-20 18:00", hour: 18 },
+  { id: "ORD-1014", customer: "Anjali Gupta", city: "Delhi", service: "Beauty", amount: 1299, status: "completed", date: "2024-01-20 19:30", hour: 19 },
+  { id: "ORD-1015", customer: "Manish Verma", city: "Pune", service: "AC Repair", amount: 899, status: "cancelled", date: "2024-01-15 12:00", hour: 12, cancelReason: "Customer changed mind" }
+];
+
+// Service booking counts
+let serviceBookings = {};
+let cityOrders = {};
+let cityRevenue = {};
+let peakHours = {};
+
+// Calculate statistics
+function calculateStats() {
+  // Service bookings
+  serviceBookings = {};
+  orders.forEach(order => {
+    serviceBookings[order.service] = (serviceBookings[order.service] || 0) + 1;
+  });
+  
+  // City performance
+  cityOrders = {};
+  cityRevenue = {};
+  orders.forEach(order => {
+    if (order.status === "completed") {
+      cityOrders[order.city] = (cityOrders[order.city] || 0) + 1;
+      cityRevenue[order.city] = (cityRevenue[order.city] || 0) + order.amount;
+    } else {
+      cityOrders[order.city] = (cityOrders[order.city] || 0) + 1;
+    }
+  });
+  
+  // Peak hours
+  peakHours = {};
+  orders.forEach(order => {
+    peakHours[order.hour] = (peakHours[order.hour] || 0) + 1;
+  });
+  
+  // Update stats cards
+  const totalOrders = orders.length;
+  const totalRevenue = orders.filter(o => o.status === "completed").reduce((sum, o) => sum + o.amount, 0);
+  const cancelledOrders = orders.filter(o => o.status === "cancelled").length;
+  const cancellationRate = ((cancelledOrders / totalOrders) * 100).toFixed(1);
+  
+  document.getElementById("totalOrders").innerText = totalOrders;
+  document.getElementById("totalRevenue").innerText = `₹${totalRevenue.toLocaleString()}`;
+  document.getElementById("cancellationRate").innerText = `${cancellationRate}%`;
+}
+
+// Render city-wise performance
+function renderCityPerformance() {
+  const sortedCities = Object.entries(cityOrders).sort((a, b) => b[1] - a[1]);
+  const maxOrders = Math.max(...Object.values(cityOrders));
+  const container = document.getElementById("cityList");
+  container.innerHTML = sortedCities.map(([city, count]) => {
+    const revenue = cityRevenue[city] || 0;
+    const percent = (count / maxOrders) * 100;
+    return `
+      <div class="city-item">
+        <span class="city-name"><i class="bi bi-building"></i> ${city}</span>
+        <div class="city-stats">
+          <span class="city-orders">${count} orders</span>
+          <span class="city-revenue">₹${revenue.toLocaleString()}</span>
+          <div class="progress-bar-custom">
+            <div class="progress-fill" style="width: ${percent}%"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Render peak hours
+function renderPeakHours() {
+  const sortedHours = Object.entries(peakHours).sort((a, b) => b[1] - a[1]);
+  const container = document.getElementById("peakHoursList");
+  container.innerHTML = sortedHours.map(([hour, count]) => {
+    let timeLabel = `${hour}:00`;
+    let icon = "bi-sun";
+    if (hour >= 6 && hour < 12) icon = "bi-brightness-high";
+    else if (hour >= 12 && hour < 17) icon = "bi-sun";
+    else if (hour >= 17 && hour < 20) icon = "bi-sunset";
+    else icon = "bi-moon-stars";
+    return `
+      <div class="peak-hour-item">
+        <span><i class="bi ${icon} me-2"></i><span class="hour-time">${timeLabel}</span></span>
+        <span class="hour-bookings">${count} bookings</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// Render most booked service
+function renderMostBookedService() {
+  const sortedServices = Object.entries(serviceBookings).sort((a, b) => b[1] - a[1]);
+  const container = document.getElementById("serviceList");
+  container.innerHTML = sortedServices.map(([service, count]) => {
+    let icon = "bi-tools";
+    if (service === "Cleaning") icon = "bi-brush";
+    else if (service === "Beauty") icon = "bi-flower1";
+    else if (service === "Plumbing") icon = "bi-wrench";
+    else if (service === "Electrical") icon = "bi-lightning-charge";
+    else if (service === "Painting") icon = "bi-palette";
+    return `
+      <div class="service-item">
+        <span class="service-name"><i class="bi ${icon} me-2"></i>${service}</span>
+        <span class="service-count">${count} bookings</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// Cancellation reasons data
+const cancellationReasons = {
+  "Provider unavailable": 3,
+  "Customer changed mind": 2,
+  "Price too high": 1
+};
+
+let cancellationChart = null;
+
+function renderCancellationChart() {
+  const ctx = document.getElementById("cancellationChart").getContext("2d");
+  if (cancellationChart) cancellationChart.destroy();
+  
+  cancellationChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: Object.keys(cancellationReasons),
+      datasets: [{
+        data: Object.values(cancellationReasons),
+        backgroundColor: ['#F4A261', '#e74c3c', '#3498db', '#27ae60', '#9b59b6'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 10 } } }
+      }
+    }
+  });
+  
+  const reasonContainer = document.getElementById("reasonList");
+  const total = Object.values(cancellationReasons).reduce((a, b) => a + b, 0);
+  reasonContainer.innerHTML = Object.entries(cancellationReasons).map(([reason, count]) => {
+    const percent = ((count / total) * 100).toFixed(1);
+    return `
+      <div class="reason-item">
+        <span class="reason-name">${reason}</span>
+        <span class="reason-percent">${percent}% (${count})</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// Export CSV
+function exportCSV() {
+  let csvContent = "Order ID,Customer,City,Service,Amount,Status,Date\n";
+  orders.forEach(order => {
+    csvContent += `${order.id},${order.customer},${order.city},${order.service},${order.amount},${order.status},${order.date}\n`;
+  });
+  
+  const blob = new Blob([csvContent], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `orders_report_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast("CSV report downloaded successfully");
+}
+
+// Export PDF
+function exportPDF() {
+  const element = document.getElementById("reportContent");
+  const opt = {
+    margin: [0.5, 0.5, 0.5, 0.5],
+    filename: `analytics_report_${new Date().toISOString().split('T')[0]}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, letterRendering: true },
+    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(element).save();
+  showToast("PDF report downloaded successfully");
+}
+
+function showToast(message) {
+  let toast = document.createElement("div");
+  toast.className = "toast-message";
+  toast.innerHTML = `<i class="bi bi-check-circle-fill me-2" style="color: #F4A261;"></i>${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+// Initialize all
+calculateStats();
+renderCityPerformance();
+renderPeakHours();
+renderMostBookedService();
+renderCancellationChart();
+</script>
+
+</body>
+</html>

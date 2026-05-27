@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>UrbanClap Pro | Real-Time Tracking</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+<!-- Leaflet CSS for Map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f0f2f5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+/* Header */
+.page-header {
+  background: white;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid #e0e8f0;
+  margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+  color: #0F2B3D;
+  font-weight: 700;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.page-header p {
+  color: #6c7a8e;
+  margin: 0.3rem 0 0 0;
+  font-size: 0.85rem;
+}
+
+/* Stats Cards */
+.stats-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0 1.5rem;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 140px;
+  background: white;
+  border-radius: 20px;
+  padding: 0.8rem 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  border-left: 4px solid #F4A261;
+  transition: all 0.2s;
+}
+
+.stat-number {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0F2B3D;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #6c7a8e;
+  margin-top: 4px;
+}
+
+/* Main Tracking Layout */
+.tracking-container {
+  padding: 0 1.5rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Map Section */
+.map-section {
+  flex: 2;
+  min-width: 300px;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+#trackingMap {
+  height: 500px;
+  width: 100%;
+  background: #eef2fa;
+}
+
+.map-controls {
+  padding: 1rem;
+  background: white;
+  border-top: 1px solid #e0e8f0;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.live-badge {
+  background: #e74c3c;
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 40px;
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* Sidebar - Ongoing Jobs */
+.jobs-sidebar {
+  flex: 1;
+  min-width: 280px;
+  background: white;
+  border-radius: 24px;
+  padding: 1.2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+.jobs-sidebar h5 {
+  color: #0F2B3D;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #F4A261;
+}
+
+.ongoing-job-item {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 0.8rem;
+  margin-bottom: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid #F4A261;
+}
+
+.ongoing-job-item:hover {
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.ongoing-job-item.active {
+  background: rgba(244, 162, 97, 0.15);
+  border-left-color: #F4A261;
+}
+
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.job-id {
+  font-weight: 700;
+  color: #0F2B3D;
+  font-size: 0.8rem;
+}
+
+.job-status {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 20px;
+  background: rgba(244, 162, 97, 0.15);
+  color: #F4A261;
+}
+
+.job-details {
+  font-size: 0.7rem;
+  color: #6c7a8e;
+  margin-bottom: 0.3rem;
+}
+
+.job-location {
+  font-size: 0.65rem;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.eta-info {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e0e8f0;
+  font-size: 0.7rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.eta-value {
+  font-weight: 700;
+  color: #F4A261;
+}
+
+/* Provider Details Card */
+.provider-card {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.provider-name {
+  font-weight: 700;
+  color: #0F2B3D;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.provider-avatar {
+  width: 36px;
+  height: 36px;
+  background: #F4A261;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+}
+
+/* Reassign Button */
+.reassign-btn {
+  background: #F4A261;
+  color: #0F2B3D;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 40px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.reassign-btn:hover {
+  background: #e08e3a;
+  transform: translateY(-1px);
+}
+
+/* Modal */
+.modal-custom {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 43, 61, 0.9);
+  backdrop-filter: blur(5px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-custom.show {
+  display: flex;
+}
+
+.modal-content-custom {
+  background: white;
+  border-radius: 28px;
+  max-width: 400px;
+  width: 90%;
+  padding: 2rem;
+}
+
+.modal-icon {
+  width: 60px;
+  height: 60px;
+  background: #eef2fa;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+  font-size: 28px;
+  color: #F4A261;
+}
+
+.modal-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0F2B3D;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.modal-btn {
+  padding: 0.6rem 1.5rem;
+  border-radius: 40px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modal-btn-confirm {
+  background: #F4A261;
+  color: #0F2B3D;
+}
+
+.modal-btn-cancel {
+  background: #e0e8f0;
+  color: #0F2B3D;
+}
+
+.provider-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin: 1rem 0;
+}
+
+.provider-option {
+  padding: 0.7rem;
+  border-bottom: 1px solid #eef2f5;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 12px;
+}
+
+.provider-option:hover {
+  background: #f8fafc;
+}
+
+.provider-option.selected {
+  background: rgba(244, 162, 97, 0.15);
+  border-left: 3px solid #F4A261;
+}
+
+/* Back Button */
+.back-btn {
+  background: transparent;
+  border: none;
+  color: #0F2B3D;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-btn:hover {
+  color: #F4A261;
+}
+
+/* Toast */
+.toast-message {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0F2B3D;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 13px;
+  z-index: 3000;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .stats-row {
+    padding: 0 1rem;
+  }
+  .tracking-container {
+    padding: 0 1rem;
+    flex-direction: column;
+  }
+  .page-header {
+    padding: 1rem;
+  }
+  #trackingMap {
+    height: 350px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+  <!-- Header -->
+  <div class="page-header">
+    <!-- <button class="back-btn" onclick="goBack()">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </button> -->
+    <h2><i class="bi bi-geo-alt-fill me-2"></i>Real-Time Tracking</h2>
+    <p>Live tracking of providers, ongoing jobs, and estimated arrival times</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number" id="activeProvidersCount">0</div>
+      <div class="stat-label"><i class="bi bi-person-badge me-1"></i>Active Providers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="ongoingJobsCount">0</div>
+      <div class="stat-label"><i class="bi bi-play-circle me-1"></i>Ongoing Jobs</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="todayCompleted">0</div>
+      <div class="stat-label"><i class="bi bi-check-circle me-1"></i>Completed Today</div>
+    </div>
+  </div>
+
+  <!-- Main Tracking Area -->
+  <div class="tracking-container">
+    <!-- Map Section -->
+    <div class="map-section">
+      <div id="trackingMap"></div>
+      <div class="map-controls">
+        <div class="live-badge"><i class="bi bi-circle-fill"></i> LIVE TRACKING</div>
+        <div id="selectedJobInfo" style="font-size: 0.75rem; color: #6c7a8e;">Click on a job to track</div>
+      </div>
+    </div>
+
+    <!-- Jobs Sidebar -->
+    <div class="jobs-sidebar">
+      <h5><i class="bi bi-list-check me-2"></i>Ongoing Jobs</h5>
+      <div id="ongoingJobsList"></div>
+      
+      <div class="mt-3 pt-2 border-top">
+        <h5><i class="bi bi-person-vcard me-2"></i>Selected Provider</h5>
+        <div id="selectedProviderCard"></div>
+        <button class="reassign-btn" onclick="openReassignModal()"><i class="bi bi-arrow-repeat me-1"></i> Reassign Provider</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reassign Provider Modal -->
+<div id="reassignModal" class="modal-custom">
+  <div class="modal-content-custom">
+    <div class="modal-icon"><i class="bi bi-people-fill"></i></div>
+    <div class="modal-title">Reassign Provider</div>
+    <div id="availableProvidersList" class="provider-list"></div>
+    <div class="modal-buttons">
+      <button class="modal-btn modal-btn-confirm" onclick="confirmReassign()">Assign Selected</button>
+      <button class="modal-btn modal-btn-cancel" onclick="closeReassignModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Live Data
+let ongoingJobs = [
+  { id: "ORD-1002", customer: "Priya Patel", customerLoc: [28.6139, 77.2090], service: "Home Cleaning", provider: "Clean Masters", providerLoc: [28.6239, 77.2190], status: "ongoing", eta: "12 mins", providerId: 1, providerPhone: "9988776644", providerRating: 4.8 },
+  { id: "ORD-1007", customer: "Rahul Mehta", customerLoc: [23.0225, 72.5714], service: "Wall Painting", provider: "Painting Pro", providerLoc: [23.0325, 72.5814], status: "ongoing", eta: "8 mins", providerId: 2, providerPhone: "9988776599", providerRating: 4.7 },
+  { id: "ORD-1011", customer: "Arjun Reddy", customerLoc: [17.3850, 78.4867], service: "Sofa Cleaning", provider: "Clean Masters", providerLoc: [17.3950, 78.4967], status: "ongoing", eta: "15 mins", providerId: 1, providerPhone: "9988776644", providerRating: 4.8 },
+  { id: "ORD-1006", customer: "Neha Gupta", customerLoc: [18.5204, 73.8567], service: "Yoga Classes", provider: "Yoga Wellness", providerLoc: [18.5304, 73.8667], status: "ongoing", eta: "5 mins", providerId: 3, providerPhone: "9988776600", providerRating: 4.9 }
+];
+
+let availableProviders = [
+  { id: 1, name: "Clean Masters", phone: "9988776644", rating: 4.8, currentLoc: [28.6239, 77.2090] },
+  { id: 2, name: "Painting Pro", phone: "9988776599", rating: 4.7, currentLoc: [23.0325, 72.5714] },
+  { id: 3, name: "Yoga Wellness", phone: "9988776600", rating: 4.9, currentLoc: [18.5304, 73.8567] },
+  { id: 4, name: "Rajesh Plumbing", phone: "9988776655", rating: 4.6, currentLoc: [19.0760, 72.8777] },
+  { id: 5, name: "Sharma Electricians", phone: "9988776633", rating: 4.5, currentLoc: [12.9716, 77.5946] }
+];
+
+let currentSelectedJob = null;
+let selectedReassignProvider = null;
+let map;
+let providerMarker = null;
+let customerMarker = null;
+let routeLine = null;
+
+// Update stats
+function updateStats() {
+  document.getElementById("activeProvidersCount").innerText = availableProviders.length;
+  document.getElementById("ongoingJobsCount").innerText = ongoingJobs.length;
+  document.getElementById("todayCompleted").innerText = Math.floor(Math.random() * 15) + 8;
+}
+
+// Render ongoing jobs list
+function renderJobsList() {
+  const container = document.getElementById("ongoingJobsList");
+  container.innerHTML = "";
+  
+  ongoingJobs.forEach(job => {
+    const jobDiv = document.createElement("div");
+    jobDiv.className = `ongoing-job-item ${currentSelectedJob?.id === job.id ? 'active' : ''}`;
+    jobDiv.onclick = () => selectJob(job);
+    jobDiv.innerHTML = `
+      <div class="job-header">
+        <span class="job-id">${job.id}</span>
+        <span class="job-status"><i class="bi bi-play-fill"></i> ${job.status}</span>
+      </div>
+      <div class="job-details"><i class="bi bi-person"></i> ${job.customer} • ${job.service}</div>
+      <div class="job-location"><i class="bi bi-geo-alt"></i> Provider: ${job.provider}</div>
+      <div class="eta-info">
+        <span><i class="bi bi-hourglass-split"></i> ETA</span>
+        <span class="eta-value">${job.eta}</span>
+      </div>
+    `;
+    container.appendChild(jobDiv);
+  });
+}
+
+// Select a job and update map
+function selectJob(job) {
+  currentSelectedJob = job;
+  renderJobsList();
+  updateMapForJob(job);
+  updateProviderCard(job);
+  
+  document.getElementById("selectedJobInfo").innerHTML = `<i class="bi bi-geo-alt-fill"></i> Tracking: ${job.service} for ${job.customer}`;
+}
+
+// Update map with provider and customer locations
+function updateMapForJob(job) {
+  if (!map) return;
+  
+  // Remove existing markers and route
+  if (providerMarker) map.removeLayer(providerMarker);
+  if (customerMarker) map.removeLayer(customerMarker);
+  if (routeLine) map.removeLayer(routeLine);
+  
+  // Add provider marker (blue/orange)
+  const providerIcon = L.divIcon({
+    html: `<div style="background: #F4A261; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.2);"><i class="bi bi-bicycle" style="color: #0F2B3D; font-size: 18px;"></i></div>`,
+    iconSize: [36, 36],
+    className: 'custom-marker'
+  });
+  
+  providerMarker = L.marker(job.providerLoc, { icon: providerIcon }).addTo(map)
+    .bindPopup(`<b>${job.provider}</b><br>Provider • ${job.eta} away`);
+  
+  // Add customer marker (home)
+  const customerIcon = L.divIcon({
+    html: `<div style="background: #0F2B3D; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.2);"><i class="bi bi-house-door-fill" style="color: #F4A261; font-size: 18px;"></i></div>`,
+    iconSize: [36, 36],
+    className: 'custom-marker'
+  });
+  
+  customerMarker = L.marker(job.customerLoc, { icon: customerIcon }).addTo(map)
+    .bindPopup(`<b>${job.customer}</b><br>${job.service}<br>📍 Delivery/Pickup Point`);
+  
+  // Draw route line
+  const latlngs = [job.providerLoc, job.customerLoc];
+  routeLine = L.polyline(latlngs, { color: '#F4A261', weight: 4, opacity: 0.7, dashArray: '8, 8' }).addTo(map);
+  
+  // Fit bounds to show both markers
+  const bounds = L.latLngBounds([job.providerLoc, job.customerLoc]);
+  map.fitBounds(bounds, { padding: [50, 50] });
+}
+
+// Update provider details card
+function updateProviderCard(job) {
+  const container = document.getElementById("selectedProviderCard");
+  container.innerHTML = `
+    <div class="provider-card">
+      <div class="provider-name">
+        <div class="provider-avatar">${job.provider.charAt(0)}</div>
+        <div>${job.provider}</div>
+      </div>
+      <div class="mt-2" style="font-size: 0.7rem;">
+        <div><i class="bi bi-telephone"></i> ${job.providerPhone || "998877XXXX"}</div>
+        <div><i class="bi bi-star-fill" style="color: #F4A261;"></i> ${job.providerRating || "4.7"} ★</div>
+        <div><i class="bi bi-clock"></i> ETA: ${job.eta}</div>
+      </div>
+    </div>
+  `;
+}
+
+// Open reassign modal
+function openReassignModal() {
+  if (!currentSelectedJob) {
+    showToast("Please select a job first");
+    return;
+  }
+  renderAvailableProviders();
+  document.getElementById("reassignModal").classList.add("show");
+}
+
+function renderAvailableProviders() {
+  const container = document.getElementById("availableProvidersList");
+  container.innerHTML = availableProviders.map(provider => `
+    <div class="provider-option" onclick="selectProviderForReassign(${provider.id})" data-id="${provider.id}">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div><strong>${provider.name}</strong><br><small>⭐ ${provider.rating} ★</small></div>
+        <div><small>${provider.phone}</small></div>
+      </div>
+    </div>
+  `).join('');
+  selectedReassignProvider = null;
+}
+
+function selectProviderForReassign(providerId) {
+  selectedReassignProvider = availableProviders.find(p => p.id === providerId);
+  document.querySelectorAll(".provider-option").forEach(el => {
+    el.classList.remove("selected");
+    if (el.dataset.id == providerId) el.classList.add("selected");
+  });
+}
+
+function confirmReassign() {
+  if (!selectedReassignProvider) {
+    showToast("Please select a provider to reassign");
+    return;
+  }
+  if (currentSelectedJob) {
+    const oldProvider = currentSelectedJob.provider;
+    currentSelectedJob.provider = selectedReassignProvider.name;
+    currentSelectedJob.providerPhone = selectedReassignProvider.phone;
+    currentSelectedJob.providerRating = selectedReassignProvider.rating;
+    currentSelectedJob.eta = Math.floor(Math.random() * 20) + 5 + " mins";
+    // Update provider location (simulate)
+    currentSelectedJob.providerLoc = selectedReassignProvider.currentLoc;
+    
+    renderJobsList();
+    updateMapForJob(currentSelectedJob);
+    updateProviderCard(currentSelectedJob);
+    showToast(`Provider reassigned from ${oldProvider} to ${selectedReassignProvider.name}`);
+  }
+  closeReassignModal();
+}
+
+function closeReassignModal() {
+  document.getElementById("reassignModal").classList.remove("show");
+  selectedReassignProvider = null;
+}
+
+// Simulate real-time movement
+function startRealTimeSimulation() {
+  setInterval(() => {
+    if (currentSelectedJob) {
+      // Simulate provider moving slightly towards customer
+      const providerLoc = currentSelectedJob.providerLoc;
+      const customerLoc = currentSelectedJob.customerLoc;
+      const newLat = providerLoc[0] + (customerLoc[0] - providerLoc[0]) * 0.02;
+      const newLng = providerLoc[1] + (customerLoc[1] - providerLoc[1]) * 0.02;
+      currentSelectedJob.providerLoc = [newLat, newLng];
+      
+      // Update ETA dynamically
+      const distance = Math.abs(newLat - customerLoc[0]) * 111 + Math.abs(newLng - customerLoc[1]) * 111;
+      const newEta = Math.max(2, Math.floor(distance * 2)) + " mins";
+      currentSelectedJob.eta = newEta;
+      
+      updateMapForJob(currentSelectedJob);
+      updateProviderCard(currentSelectedJob);
+      renderJobsList();
+    }
+  }, 5000);
+}
+
+// Initialize Map
+function initMap() {
+  map = L.map('trackingMap').setView([20.5937, 78.9629], 5);
+  
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+  
+  // Select first job by default
+  if (ongoingJobs.length > 0) {
+    selectJob(ongoingJobs[0]);
+  }
+}
+
+function showToast(message) {
+  let toast = document.createElement("div");
+  toast.className = "toast-message";
+  toast.innerHTML = `<i class="bi bi-check-circle-fill me-2" style="color: #F4A261;"></i>${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+// Initialize
+initMap();
+updateStats();
+renderJobsList();
+startRealTimeSimulation();
+</script>
+
+</body>
+</html>

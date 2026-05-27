@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>UrbanClap Pro | Settings</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #f0f2f5;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.page-wrapper {
+  min-height: 100vh;
+  background: #f5f7fa;
+}
+
+/* Header */
+.page-header {
+  background: white;
+  padding: 1.2rem 2rem;
+  border-bottom: 1px solid #e0e8f0;
+  margin-bottom: 1.5rem;
+}
+
+.page-header h2 {
+  color: #0F2B3D;
+  font-weight: 700;
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.page-header p {
+  color: #6c7a8e;
+  margin: 0.3rem 0 0 0;
+  font-size: 0.85rem;
+}
+
+/* Settings Grid */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 1.5rem;
+  padding: 0 1.5rem;
+}
+
+.settings-card {
+  background: white;
+  border-radius: 24px;
+  padding: 1.2rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+
+.card-title {
+  color: #0F2B3D;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #F4A261;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Form Styles */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0F2B3D;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+
+.form-control, .form-select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #e0e8f0;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  outline: none;
+  background: white;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #F4A261;
+  box-shadow: 0 0 0 2px rgba(244, 162, 97, 0.2);
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.3s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #F4A261;
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #eef2f5;
+}
+
+.setting-label {
+  font-size: 0.8rem;
+  color: #2c3e50;
+}
+
+/* City & Pincode Tags */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.tag {
+  background: #eef2fa;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #0F2B3D;
+}
+
+.tag-remove {
+  cursor: pointer;
+  color: #e74c3c;
+  font-size: 0.8rem;
+}
+
+.tag-remove:hover {
+  color: #c0392b;
+}
+
+.add-input-group {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.add-input {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #e0e8f0;
+  border-radius: 12px;
+  font-size: 0.75rem;
+}
+
+.add-btn {
+  background: #F4A261;
+  border: none;
+  padding: 0.3rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  color: #0F2B3D;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Button */
+.save-btn {
+  background: #0F2B3D;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 40px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+
+.save-btn:hover {
+  background: #F4A261;
+  color: #0F2B3D;
+}
+
+/* Modal */
+.modal-custom {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 43, 61, 0.9);
+  backdrop-filter: blur(5px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-custom.show {
+  display: flex;
+}
+
+.modal-content-custom {
+  background: white;
+  border-radius: 24px;
+  max-width: 400px;
+  width: 90%;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.modal-icon {
+  width: 50px;
+  height: 50px;
+  background: #eef2fa;
+  border-radius: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.8rem;
+  font-size: 24px;
+  color: #F4A261;
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0F2B3D;
+  margin-bottom: 0.5rem;
+}
+
+.modal-body-text {
+  color: #6c7a8e;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.modal-btn {
+  padding: 0.5rem 1.2rem;
+  border-radius: 40px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.modal-btn-confirm {
+  background: #F4A261;
+  color: #0F2B3D;
+}
+
+.modal-btn-cancel {
+  background: #e0e8f0;
+  color: #0F2B3D;
+}
+
+/* Back Button */
+.back-btn {
+  background: transparent;
+  border: none;
+  color: #0F2B3D;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.back-btn:hover {
+  color: #F4A261;
+}
+
+/* Toast */
+.toast-message {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0F2B3D;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 40px;
+  font-size: 13px;
+  z-index: 3000;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+    padding: 0 1rem;
+  }
+  .page-header {
+    padding: 1rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <!-- <button class="back-btn" onclick="goBack()">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </button> -->
+    <h2><i class="bi bi-gear-fill me-2"></i>Settings</h2>
+    <p>Manage admin profile, tax settings, cities, pincodes, notifications, and support</p>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Admin Profile -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-person-circle"></i> Admin Profile</div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="adminName" class="form-control" value="Admin User">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="adminEmail" class="form-control" value="admin@urbanclap.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" id="adminPhone" class="form-control" value="+91 98765 43210">
+      </div>
+      <button class="save-btn" onclick="saveProfile()"><i class="bi bi-save me-1"></i> Save Profile</button>
+    </div>
+
+    <!-- Change Password -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-key-fill"></i> Change Password</div>
+      <div class="form-group">
+        <label class="form-label">Current Password</label>
+        <input type="password" id="currentPassword" class="form-control" placeholder="Enter current password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <input type="password" id="newPassword" class="form-control" placeholder="Enter new password">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password">
+      </div>
+      <button class="save-btn" onclick="changePassword()"><i class="bi bi-shield-lock me-1"></i> Update Password</button>
+    </div>
+
+    <!-- GST/Tax Settings -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-percent"></i> GST & Tax Settings</div>
+      <div class="form-group">
+        <label class="form-label">GST Percentage (%)</label>
+        <input type="number" id="gstPercent" class="form-control" value="18" step="0.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Service Tax (%)</label>
+        <input type="number" id="serviceTax" class="form-control" value="0" step="0.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Admin Commission (%)</label>
+        <input type="number" id="adminCommission" class="form-control" value="15" step="0.5">
+      </div>
+      <button class="save-btn" onclick="saveTaxSettings()"><i class="bi bi-save me-1"></i> Save Tax Settings</button>
+    </div>
+
+    <!-- Manage Cities -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-building"></i> Manage Cities</div>
+      <div id="citiesContainer" class="tags-container"></div>
+      <div class="add-input-group">
+        <input type="text" id="newCity" class="add-input" placeholder="Enter city name">
+        <button class="add-btn" onclick="addCity()"><i class="bi bi-plus-lg"></i> Add</button>
+      </div>
+    </div>
+
+    <!-- Serviceable Pincodes -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-geo-alt-fill"></i> Serviceable Pincodes</div>
+      <div id="pincodesContainer" class="tags-container"></div>
+      <div class="add-input-group">
+        <input type="text" id="newPincode" class="add-input" placeholder="Enter pincode (6 digits)">
+        <button class="add-btn" onclick="addPincode()"><i class="bi bi-plus-lg"></i> Add</button>
+      </div>
+    </div>
+
+    <!-- Push Notification Settings -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-bell-fill"></i> Push Notification Settings</div>
+      <div class="setting-row">
+        <span class="setting-label"><i class="bi bi-envelope"></i> Order Updates</span>
+        <label class="switch"><input type="checkbox" id="notifyOrder" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label"><i class="bi bi-tag"></i> Promotions & Offers</span>
+        <label class="switch"><input type="checkbox" id="notifyPromo"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label"><i class="bi bi-chat-dots"></i> Support Messages</span>
+        <label class="switch"><input type="checkbox" id="notifySupport" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label"><i class="bi bi-cash-stack"></i> Payment Updates</span>
+        <label class="switch"><input type="checkbox" id="notifyPayment" checked><span class="slider"></span></label>
+      </div>
+      <button class="save-btn" onclick="saveNotificationSettings()"><i class="bi bi-save me-1"></i> Save Notification Settings</button>
+    </div>
+
+    <!-- Customer Support Contact -->
+    <div class="settings-card">
+      <div class="card-title"><i class="bi bi-headset"></i> Customer Support Contact</div>
+      <div class="form-group">
+        <label class="form-label">Support Email</label>
+        <input type="email" id="supportEmail" class="form-control" value="support@urbanclap.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Support Phone</label>
+        <input type="tel" id="supportPhone" class="form-control" value="+91 1800 123 4567">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Support Hours</label>
+        <input type="text" id="supportHours" class="form-control" value="9:00 AM - 9:00 PM (Mon-Sat)">
+      </div>
+      <button class="save-btn" onclick="saveSupportSettings()"><i class="bi bi-save me-1"></i> Save Support Settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="modal-custom">
+  <div class="modal-content-custom">
+    <div class="modal-icon"><i class="bi bi-check-circle-fill"></i></div>
+    <div class="modal-title">Success!</div>
+    <div class="modal-body-text" id="successMessage">Settings saved successfully</div>
+    <button class="modal-btn modal-btn-confirm" onclick="closeSuccessModal()">OK</button>
+  </div>
+</div>
+
+<script>
+// Data
+let cities = ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Pune", "Kolkata", "Ahmedabad"];
+let pincodes = ["400001", "400002", "110001", "560001", "500001", "600001", "411001", "700001"];
+
+// Render cities
+function renderCities() {
+  const container = document.getElementById("citiesContainer");
+  container.innerHTML = cities.map(city => `
+    <span class="tag">
+      ${city} <i class="bi bi-x-circle-fill tag-remove" onclick="removeCity('${city}')"></i>
+    </span>
+  `).join('');
+}
+
+// Add city
+function addCity() {
+  const input = document.getElementById("newCity");
+  const city = input.value.trim();
+  if (city && !cities.includes(city)) {
+    cities.push(city);
+    renderCities();
+    input.value = "";
+    showToast(`City "${city}" added successfully`);
+  } else if (cities.includes(city)) {
+    showToast("City already exists");
+  } else {
+    showToast("Please enter a valid city name");
+  }
+}
+
+function removeCity(city) {
+  cities = cities.filter(c => c !== city);
+  renderCities();
+  showToast(`City "${city}" removed`);
+}
+
+// Render pincodes
+function renderPincodes() {
+  const container = document.getElementById("pincodesContainer");
+  container.innerHTML = pincodes.map(pin => `
+    <span class="tag">
+      ${pin} <i class="bi bi-x-circle-fill tag-remove" onclick="removePincode('${pin}')"></i>
+    </span>
+  `).join('');
+}
+
+function addPincode() {
+  const input = document.getElementById("newPincode");
+  const pin = input.value.trim();
+  if (pin && /^\d{6}$/.test(pin) && !pincodes.includes(pin)) {
+    pincodes.push(pin);
+    renderPincodes();
+    input.value = "";
+    showToast(`Pincode "${pin}" added successfully`);
+  } else if (pincodes.includes(pin)) {
+    showToast("Pincode already exists");
+  } else {
+    showToast("Please enter a valid 6-digit pincode");
+  }
+}
+
+function removePincode(pin) {
+  pincodes = pincodes.filter(p => p !== pin);
+  renderPincodes();
+  showToast(`Pincode "${pin}" removed`);
+}
+
+// Save Profile
+function saveProfile() {
+  const name = document.getElementById("adminName").value;
+  const email = document.getElementById("adminEmail").value;
+  const phone = document.getElementById("adminPhone").value;
+  if (name && email && phone) {
+    showSuccessModal("Profile updated successfully");
+  } else {
+    showToast("Please fill all fields");
+  }
+}
+
+// Change Password
+function changePassword() {
+  const current = document.getElementById("currentPassword").value;
+  const newPass = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+  if (!current || !newPass || !confirm) {
+    showToast("Please fill all password fields");
+    return;
+  }
+  if (newPass !== confirm) {
+    showToast("New passwords do not match");
+    return;
+  }
+  if (newPass.length < 6) {
+    showToast("Password must be at least 6 characters");
+    return;
+  }
+  document.getElementById("currentPassword").value = "";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmPassword").value = "";
+  showSuccessModal("Password changed successfully");
+}
+
+// Save Tax Settings
+function saveTaxSettings() {
+  const gst = document.getElementById("gstPercent").value;
+  const tax = document.getElementById("serviceTax").value;
+  const commission = document.getElementById("adminCommission").value;
+  showSuccessModal(`Tax settings saved (GST: ${gst}%, Commission: ${commission}%)`);
+}
+
+// Save Notification Settings
+function saveNotificationSettings() {
+  const order = document.getElementById("notifyOrder").checked;
+  const promo = document.getElementById("notifyPromo").checked;
+  const support = document.getElementById("notifySupport").checked;
+  const payment = document.getElementById("notifyPayment").checked;
+  showSuccessModal("Notification preferences saved");
+}
+
+// Save Support Settings
+function saveSupportSettings() {
+  const email = document.getElementById("supportEmail").value;
+  const phone = document.getElementById("supportPhone").value;
+  const hours = document.getElementById("supportHours").value;
+  showSuccessModal("Support contact settings saved");
+}
+
+// Success Modal
+function showSuccessModal(message) {
+  document.getElementById("successMessage").innerText = message;
+  document.getElementById("successModal").classList.add("show");
+}
+
+function closeSuccessModal() {
+  document.getElementById("successModal").classList.remove("show");
+}
+
+// Toast
+function showToast(message) {
+  let toast = document.createElement("div");
+  toast.className = "toast-message";
+  toast.innerHTML = `<i class="bi bi-check-circle-fill me-2" style="color: #F4A261;"></i>${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function goBack() {
+  window.location.href = "dashboard.html";
+}
+
+// Initial render
+renderCities();
+renderPincodes();
+</script>
+</body>
+</html>

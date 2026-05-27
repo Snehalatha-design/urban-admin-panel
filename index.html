@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>UrbanClap Pro | Admin Login</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      padding: 16px;
+    }
+
+    /* ========== URBANCLAP OFFICIAL COLORS ========== */
+    /* Primary: #1A1A2E (dark navy) */
+    /* Secondary: #16213E */
+    /* Accent: #E94560 (urban clap pinkish/red) */
+    /* Success: #0F3460 */
+    /* Text Light: #FFFFFF */
+
+    .login-container {
+      background: #FFFFFF;
+      border-radius: 32px;
+      max-width: 1000px;
+      width: 100%;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .left-panel {
+      background: linear-gradient(145deg, #1A1A2E 0%, #16213E 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .left-panel h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.3px;
+    }
+
+    .left-panel p {
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    .left-panel i {
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+      color: #F4A261;
+    }
+
+    .right-panel {
+      padding: 2.5rem;
+      background: #FFFFFF;
+    }
+
+    .login-title {
+      color: #1A1A2E;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.75rem;
+    }
+
+    .form-label {
+      color: #1A1A2E;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      border-radius: 14px;
+      border: 1.5px solid #E2E8F0;
+      padding: 12px 16px;
+      font-size: 1rem;
+      transition: all 0.2s;
+      background: #FFFFFF;
+    }
+
+    .form-control:focus {
+      border-color: #E94560;
+      box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.15);
+      outline: none;
+    }
+
+    .form-control.is-invalid {
+      border-color: #dc3545;
+    }
+
+    .invalid-feedback {
+      display: none;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+      color: #dc3545;
+    }
+
+    .form-control.is-invalid ~ .invalid-feedback {
+      display: block;
+    }
+
+    /* UrbanClap Style Buttons */
+    .btn-continue {
+      width: 100%;
+      background: #F4A261;
+      color: #FFFFFF;
+      border-radius: 50px;
+      padding: 14px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-continue:hover {
+      background: #F4A261;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
+    }
+
+    .btn-continue:active {
+      transform: translateY(0);
+    }
+
+    /* OTP Modal */
+    .otp-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(26, 26, 46, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .otp-modal.show {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .otp-card {
+      background: #FFFFFF;
+      border-radius: 40px;
+      max-width: 460px;
+      width: 90%;
+      padding: 2rem 1.8rem;
+      text-align: center;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .otp-card i {
+      font-size: 3rem;
+      color: #F4A261;
+      margin-bottom: 0.5rem;
+    }
+
+    .otp-card h3 {
+      color: #1A1A2E;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      font-size: 1.5rem;
+    }
+
+    .otp-card .otp-subtitle {
+      color: #64748B;
+      font-size: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Square OTP Boxes - Perfect Size */
+    .otp-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 1.5rem 0;
+      flex-wrap: nowrap;
+    }
+
+    .otp-square {
+      width: 54px;
+      height: 54px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      background: #FFFFFF;
+      font-family: 'Courier New', monospace;
+      transition: all 0.2s;
+    }
+
+    .otp-square:focus {
+      outline: none;
+      border-color: #F4A261;
+      box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.2);
+      transform: scale(1.02);
+    }
+
+    /* UrbanClap Verify Button */
+    .btn-submit-otp {
+      background: #F4A261;
+      width: 100%;
+      border: none;
+      padding: 14px;
+      border-radius: 50px;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-top: 1rem;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .btn-submit-otp:hover {
+      background: #F4A261;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
+    }
+
+    .btn-submit-otp:active {
+      transform: translateY(0);
+    }
+
+    .otp-error {
+      color: #dc3545;
+      font-size: 0.75rem;
+      margin-top: 0.75rem;
+      min-height: 2rem;
+    }
+
+    .resend-link {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+    }
+
+    .resend-link a {
+      color: #E94560;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .resend-link a:hover {
+      color: #c73e56;
+      text-decoration: underline;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 550px) {
+      .otp-square {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+        border-radius: 14px;
+      }
+      .otp-row {
+        gap: 8px;
+      }
+      .right-panel {
+        padding: 1.8rem;
+      }
+      .left-panel {
+        padding: 2rem 1rem;
+      }
+      .left-panel h2 {
+        font-size: 1.6rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .otp-square {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+        border-radius: 12px;
+      }
+      .otp-row {
+        gap: 6px;
+      }
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: #FFFFFF;
+      animation: spin 0.6s linear infinite;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Phone input wrapper */
+    .phone-wrapper {
+      position: relative;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN CONTAINER -->
+<div class="login-container" id="loginContainer">
+  <div class="row g-0">
+    <!-- Left Panel - UrbanClap Branding -->
+    <div class="col-md-5 left-panel">
+      <div>
+        <i class="bi bi-briefcase-fill"></i>
+        <h2>UrbanClap</h2>
+        <p>Admin Portal</p>
+        <hr style="background: rgba(255,255,255,0.2); margin: 1rem auto; width: 40px;">
+        <p style="font-size: 0.8rem; opacity: 0.7;">Secure Access</p>
+      </div>
+    </div>
+
+    <!-- Right Panel - Login Form -->
+    <div class="col-md-7 right-panel">
+      <h3 class="login-title">Welcome Back</h3>
+      
+      <form id="loginForm" novalidate>
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-phone"></i> Mobile Number</label>
+          <div class="phone-wrapper">
+            <input type="tel" id="mobileNumber" class="form-control" placeholder="Enter 10-digit mobile number" maxlength="10" autocomplete="off">
+          </div>
+          <div class="invalid-feedback" id="mobileError">Please enter a valid 10-digit mobile number</div>
+        </div>
+
+        <button type="submit" class="btn-continue" id="continueBtn">
+          Continue <i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <div class="text-center mt-4">
+        <small class="text-muted">Demo OTP: <strong style="color:#E94560;">123456</strong></small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OTP MODAL -->
+<div id="otpModal" class="otp-modal">
+  <div class="otp-card">
+    <i class="bi bi-shield-lock-fill"></i>
+    <h3>Verification Code</h3>
+    <div class="otp-subtitle">Enter 6-digit OTP sent to <span id="displayPhone" style="font-weight:600; color:#E94560;">your number</span></div>
+    
+    <!-- 6 Square OTP Boxes -->
+    <div class="otp-row" id="otpRowContainer"></div>
+    
+    <div class="otp-error" id="otpErrorMsg"></div>
+    
+    <button class="btn-submit-otp" id="submitOtpBtn">
+      Verify & Login
+    </button>
+    
+    <div class="resend-link">
+      <a href="#" id="resendOtpLink">Resend OTP</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // DOM Elements
+  const loginContainer = document.getElementById('loginContainer');
+  const otpModal = document.getElementById('otpModal');
+  const mobileInput = document.getElementById('mobileNumber');
+  const continueBtn = document.getElementById('continueBtn');
+  const submitOtpBtn = document.getElementById('submitOtpBtn');
+  const otpErrorMsg = document.getElementById('otpErrorMsg');
+  const displayPhoneSpan = document.getElementById('displayPhone');
+  const resendLink = document.getElementById('resendOtpLink');
+  const loginForm = document.getElementById('loginForm');
+  const mobileErrorDiv = document.getElementById('mobileError');
+
+  // OTP storage
+  let otpValues = ['', '', '', '', '', ''];
+  let otpInputElements = [];
+  let currentPhoneNumber = '';
+
+  // ========== CREATE SQUARE OTP BOXES ==========
+  function createOtpSquares() {
+    const container = document.getElementById('otpRowContainer');
+    container.innerHTML = '';
+    otpInputElements = [];
+
+    for (let i = 0; i < 6; i++) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 1;
+      input.classList.add('otp-square');
+      input.setAttribute('data-index', i);
+      input.setAttribute('inputmode', 'numeric');
+      input.setAttribute('pattern', '[0-9]');
+      
+      input.addEventListener('input', (e) => {
+        let val = e.target.value;
+        if (!/^[0-9]?$/.test(val)) {
+          val = '';
+          e.target.value = '';
+        }
+        otpValues[i] = val;
+        e.target.value = val;
+        
+        if (val && i < 5) {
+          otpInputElements[i + 1]?.focus();
+        }
+        
+        if (otpErrorMsg.innerText && !otpErrorMsg.innerText.includes('sent')) {
+          otpErrorMsg.innerText = '';
+        }
+        
+        // Auto-submit when all digits filled
+        if (getFullOtp().length === 6) {
+          setTimeout(() => {
+            if (getFullOtp().length === 6) submitOtpBtn.click();
+          }, 80);
+        }
+      });
+      
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !otpValues[i] && i > 0) {
+          otpInputElements[i - 1]?.focus();
+        }
+        if (e.key === 'ArrowLeft' && i > 0) {
+          otpInputElements[i - 1]?.focus();
+        }
+        if (e.key === 'ArrowRight' && i < 5) {
+          otpInputElements[i + 1]?.focus();
+        }
+      });
+      
+      input.addEventListener('focus', (e) => {
+        e.target.select();
+      });
+      
+      container.appendChild(input);
+      otpInputElements.push(input);
+    }
+    
+    if (otpInputElements[0]) {
+      setTimeout(() => otpInputElements[0].focus(), 120);
+    }
+  }
+
+  // Reset OTP fields
+  function resetOtpFields() {
+    otpValues = ['', '', '', '', '', ''];
+    if (otpInputElements) {
+      otpInputElements.forEach(inp => {
+        if (inp) inp.value = '';
+      });
+    }
+    otpErrorMsg.innerText = '';
+  }
+
+  // Get full OTP string
+  function getFullOtp() {
+    return otpValues.join('');
+  }
+
+  // Validate mobile number
+  function validateMobileNumber(phone) {
+    const phoneRegex = /^[6-9]\d{9}$/;
+    return phoneRegex.test(phone);
+  }
+
+  // Loading state
+  function setButtonLoading(button, isLoading, originalText) {
+    if (isLoading) {
+      button.disabled = true;
+      button.innerHTML = originalText + '<span class="loading-spinner"></span>';
+    } else {
+      button.disabled = false;
+      button.innerHTML = originalText;
+    }
+  }
+
+  // ========== STEP 1: Mobile Number Submission ==========
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const phoneNumber = mobileInput.value.trim();
+    
+    mobileInput.classList.remove('is-invalid');
+    mobileErrorDiv.style.display = 'none';
+    
+    if (!validateMobileNumber(phoneNumber)) {
+      mobileInput.classList.add('is-invalid');
+      mobileErrorDiv.style.display = 'block';
+      return;
+    }
+    
+    currentPhoneNumber = phoneNumber;
+    displayPhoneSpan.innerText = phoneNumber;
+    
+    const originalBtnText = continueBtn.innerHTML;
+    setButtonLoading(continueBtn, true, 'Sending OTP...');
+    
+    // Simulate API call
+    setTimeout(() => {
+      setButtonLoading(continueBtn, false, originalBtnText);
+      
+      resetOtpFields();
+      createOtpSquares();
+      otpModal.classList.add('show');
+      
+      setTimeout(() => {
+        if (otpInputElements[0]) otpInputElements[0].focus();
+      }, 150);
+      
+    }, 800);
+  });
+
+  // ========== STEP 2: OTP Submission ==========
+  submitOtpBtn.addEventListener('click', async () => {
+    const enteredOtp = getFullOtp();
+    
+    if (enteredOtp.length !== 6) {
+      otpErrorMsg.innerText = 'Please enter complete 6-digit OTP';
+      return;
+    }
+    
+    if (enteredOtp === '123456') {
+      const originalText = submitOtpBtn.innerHTML;
+      setButtonLoading(submitOtpBtn, true, 'Verifying...');
+      
+      setTimeout(() => {
+        setButtonLoading(submitOtpBtn, false, originalText);
+        window.location.href = 'welcomescreen.html';
+      }, 600);
+    } else {
+      otpErrorMsg.innerText = 'Invalid OTP! Use 123456';
+      otpValues = ['', '', '', '', '', ''];
+      if (otpInputElements) {
+        otpInputElements.forEach(inp => {
+          if (inp) inp.value = '';
+        });
+      }
+      if (otpInputElements[0]) otpInputElements[0].focus();
+    }
+  });
+
+  // ========== Resend OTP ==========
+  resendLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    
+    if (!currentPhoneNumber) {
+      otpErrorMsg.innerText = 'Please go back and enter mobile number';
+      return;
+    }
+    
+    otpErrorMsg.style.color = '#E94560';
+    otpErrorMsg.innerText = 'New OTP sent! Demo OTP: 123456';
+    
+    resetOtpFields();
+    if (otpInputElements[0]) otpInputElements[0].focus();
+    
+    setTimeout(() => {
+      if (otpErrorMsg.innerText.includes('New OTP sent')) {
+        otpErrorMsg.innerText = '';
+        otpErrorMsg.style.color = '#dc3545';
+      }
+    }, 3000);
+  });
+
+  // ========== Close modal ==========
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && otpModal.classList.contains('show')) {
+      otpModal.classList.remove('show');
+      resetOtpFields();
+      otpErrorMsg.innerText = '';
+    }
+  });
+
+  otpModal.addEventListener('click', (e) => {
+    if (e.target === otpModal) {
+      otpModal.classList.remove('show');
+      resetOtpFields();
+      otpErrorMsg.innerText = '';
+    }
+  });
+
+  // Enter key support
+  document.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && otpModal.classList.contains('show')) {
+      const fullOtp = getFullOtp();
+      if (fullOtp.length === 6) {
+        submitOtpBtn.click();
+      }
+    }
+  });
+
+  // Mobile input validation
+  mobileInput.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 10);
+    if (mobileInput.classList.contains('is-invalid')) {
+      mobileInput.classList.remove('is-invalid');
+      mobileErrorDiv.style.display = 'none';
+    }
+  });
+
+  // Initialize
+  createOtpSquares();
+
+  console.log('UrbanClap Login Ready | Demo OTP: 123456');
+</script>
+
+</body>
+</html>
